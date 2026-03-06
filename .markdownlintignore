@@ -1,0 +1,4 @@
+.git/
+.specstory/
+.venv/
+node_modules/
