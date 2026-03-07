@@ -1,5 +1,9 @@
 # gws-cli Reference
 
+This file is the technical companion to the repository documentation in
+`README.md` and `docs/`. Keep it focused on execution details, not repository
+marketing or contribution process.
+
 ## Installation
 
 Preferred install path:

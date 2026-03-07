@@ -1,33 +1,133 @@
 # gws-cli-skill
 
-Open source Agent Skill for using the Google Workspace CLI (`gws`) from skills-compatible agents.
+## Google Workspace CLI guidance for skills-compatible agents
 
-This repository packages a focused skill, [gws-cli](gws-cli/SKILL.md), that teaches an agent how to install, authenticate, inspect, and safely execute commands from [googleworkspace/cli](https://github.com/googleworkspace/cli).
+Open source Agent Skill for operating `gws` safely, predictably, and with
+schema-driven request construction.
 
-## Why this skill exists
+[![GitHub stars](https://img.shields.io/github/stars/fabioeloi/gws-cli-skill?style=for-the-badge&logo=github&color=gold)](https://github.com/fabioeloi/gws-cli-skill/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/fabioeloi/gws-cli-skill?style=for-the-badge&logo=github&color=red)](https://github.com/fabioeloi/gws-cli-skill/issues)
+[![GitHub license](https://img.shields.io/github/license/fabioeloi/gws-cli-skill?style=for-the-badge&color=green)](https://github.com/fabioeloi/gws-cli-skill/blob/main/LICENSE)
+[![agentskills.io](https://img.shields.io/badge/agentskills.io-compatible-brightgreen?style=for-the-badge)](https://agentskills.io)
 
-The upstream project ships a large catalog of generated skills. This repository provides a smaller, portable entry point for teams that want one curated skill with:
+[Documentation](#documentation) •
+[Quick Start](#quick-start) •
+[Examples](#examples) •
+[Contributing](#contributing)
 
-- safe operational guidance for read and write commands
-- a consistent discovery workflow using `gws schema`
-- practical authentication patterns for local, CI, and service-account usage
-- validation and CI suitable for public distribution on skills ecosystems such as skills.sh
+---
 
-## Install
+## Overview
 
-Install from GitHub with the skills CLI:
+This repository packages a focused skill, [gws-cli](gws-cli/SKILL.md), that
+teaches an agent how to install, authenticate, inspect, and safely execute
+commands from the upstream
+[googleworkspace/cli](https://github.com/googleworkspace/cli) project.
+
+It is intentionally narrower than the upstream repository. Instead of shipping a
+large skill catalog, it provides one curated entry point for teams that want:
+
+- a consistent `gws schema`-first discovery workflow
+- explicit safety rules for write operations
+- practical authentication guidance for local, CI, and service-account usage
+- lightweight OSS documentation suitable for GitHub and skills ecosystems
+
+## The problem
+
+Google Workspace automation usually breaks down in one of three places:
+
+- agents guess API parameter names instead of inspecting the schema
+- write operations run without explicit confirmation or clear scope checks
+- authentication guidance is fragmented across local, headless, and CI flows
+
+This skill addresses those problems by turning `gws` into a documented,
+repeatable operating model for agents.
+
+## How it works
+
+The skill follows a fixed execution pattern:
+
+| Step | What the agent should do | Why it matters |
+| ---- | ------------------------ | -------------- |
+| 1 | Verify `gws` is installed | Prevents command failures before API work starts |
+| 2 | Check auth status | Avoids guessing credentials or scopes |
+| 3 | Inspect service help or `gws schema` | Builds requests from the real API surface |
+| 4 | Prefer read operations first | Reduces accidental state changes |
+| 5 | Confirm writes explicitly | Enforces human approval for risky operations |
+| 6 | Execute with structured output | Makes results easier to parse and audit |
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js with `npm` available
+- `gws` installed and available on `PATH`
+- network access to Google APIs
+- an authenticated Google Workspace or Google Cloud context
+
+### Install the skill
 
 ```bash
 npx skills add fabioeloi/gws-cli-skill
 ```
 
-If your client prefers direct repository URLs:
+Or install from the repository URL:
 
 ```bash
 npx skills add https://github.com/fabioeloi/gws-cli-skill
 ```
 
-## Skill layout
+### Install the CLI
+
+```bash
+npm install -g @googleworkspace/cli
+```
+
+### First run
+
+```bash
+# Check local prerequisites
+bash gws-cli/scripts/check-prereqs.sh
+
+# Inspect the service surface
+gws drive --help
+gws schema drive.files.list
+
+# Execute a safe read-only command
+gws drive files list --params '{"pageSize": 10}' --format json
+```
+
+## Examples
+
+### Example: inspect a Sheets method before reading values
+
+```bash
+gws sheets --help
+gws schema sheets.spreadsheets.values.get
+gws sheets spreadsheets values get \
+    --params '{"spreadsheetId": "SHEET_ID", "range": "Sheet1!A:C"}' \
+    --format json
+```
+
+### Example: create a spreadsheet only after explicit confirmation
+
+```bash
+gws schema sheets.spreadsheets.create
+gws sheets spreadsheets create \
+    --json '{"properties": {"title": "Q1 Budget"}}' \
+    --format json
+```
+
+### Example: use a helper command for a common workflow
+
+```bash
+gws drive +upload ./report.pdf --parent FOLDER_ID
+```
+
+Treat helper commands that mutate state exactly like raw write operations:
+confirm the target, scope, and expected effect before running them.
+
+## Repository layout
 
 ```text
 gws-cli/
@@ -36,21 +136,51 @@ gws-cli/
 │   └── REFERENCE.md
 └── scripts/
     └── check-prereqs.sh
+
+docs/
+├── architecture.md
+├── authentication.md
+├── publishing.md
+└── usage.md
 ```
 
-## Prerequisites
+## Documentation
 
-- `gws` installed and available on `PATH`
-- network access to Google APIs
-- a Google Workspace or Google Cloud authentication flow that matches the task
+| Document | Description |
+| -------- | ----------- |
+| [gws-cli/SKILL.md](gws-cli/SKILL.md) | The operational skill loaded by compatible agents |
+| [gws-cli/references/REFERENCE.md](gws-cli/references/REFERENCE.md) | Technical reference for flags, auth, helpers, and safe execution |
+| [docs/usage.md](docs/usage.md) | Day-to-day usage patterns and command design rules |
+| [docs/authentication.md](docs/authentication.md) | Local, service-account, and CI authentication guidance |
+| [docs/architecture.md](docs/architecture.md) | Repository structure and documentation boundaries |
+| [docs/publishing.md](docs/publishing.md) | How the skill is distributed through GitHub and the skills ecosystem |
+| [CHANGELOG.md](CHANGELOG.md) | Version history and notable documentation changes |
 
-Install the CLI:
+## Metrics and quality
 
-```bash
-npm install -g @googleworkspace/cli
-```
+| Metric | Target | Why it exists |
+| ------ | ------ | ------------- |
+| Skill validation | 100% pass | Guarantees spec compliance for `gws-cli/SKILL.md` |
+| Markdown lint | 100% pass | Keeps public documentation consistent and maintainable |
+| Schema-first examples | 100% of write examples | Reduces guessed parameters and malformed requests |
+| Secret exposure in docs | 0 | Prevents unsafe copy-paste patterns |
 
-## Local validation
+## Roadmap
+
+- [x] Initial OSS release for a single `gws-cli` skill
+- [x] Public repository documentation and modular docs pages
+- [ ] Add more concrete examples for Gmail, Drive, Docs, and Calendar
+- [ ] Add a troubleshooting matrix for common auth and API failures
+- [ ] Recheck and document the public skills.sh listing once indexing stabilizes
+
+## Publishing status
+
+The repository is public and installable through the `skills` CLI.
+
+The remaining external dependency is the public page on skills.sh, which may
+appear on a delayed indexing cycle even after GitHub publication is complete.
+
+## Validation
 
 ```bash
 python3 -m venv .venv
@@ -58,13 +188,24 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref
 skills-ref validate gws-cli
-npx markdownlint-cli@0.44.0 README.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md gws-cli/**/*.md
+find . -name '*.md' -not -path './.specstory/*' -not -path './.venv/*' -print0 | xargs -0 npx markdownlint-cli@0.44.0
 ```
 
-## Publishing notes
+## Contributing
 
-skills.sh documents discovery and installation through the `skills` CLI. In practice, making the repository public and installing it with `npx skills add` is the distribution path that makes the skill consumable by compatible agents.
+Contributions are welcome as long as they keep the repository focused on safe,
+schema-driven `gws` usage. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
+development workflow, validation steps, and authoring rules.
+
+## Acknowledgements
+
+- [agentskills.io](https://agentskills.io) for the open Agent Skills format
+- [skills.sh](https://skills.sh) for ecosystem distribution and discovery
+- [googleworkspace/cli](https://github.com/googleworkspace/cli) for the upstream
+    CLI and command model this skill is built around
+- [fabioeloi/omni-architect](https://github.com/fabioeloi/omni-architect) for
+    the documentation structure used as editorial reference
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+This project is licensed under the [MIT License](LICENSE).

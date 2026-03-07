@@ -27,12 +27,14 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref
 skills-ref validate gws-cli
-npx markdownlint-cli@0.44.0 README.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md gws-cli/**/*.md
+find . -name '*.md' -not -path './.specstory/*' -not -path './.venv/*' -print0 | xargs -0 npx markdownlint-cli@0.44.0
 ```
 
 ## Authoring guidelines
 
 - Keep `gws-cli/SKILL.md` direct and procedural.
+- Keep `README.md` focused on onboarding and repository discovery.
+- Keep `docs/*.md` short, human-readable, and non-duplicative.
 - Prefer stable upstream command patterns taken from `googleworkspace/cli` documentation.
 - Do not embed secrets, refresh tokens, client secrets, or tenant-specific identifiers.
 - When documenting write or delete flows, explicitly require user confirmation.
