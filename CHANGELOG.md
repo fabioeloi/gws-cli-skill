@@ -15,6 +15,14 @@ and this project aims to follow
 - Added modular pages in `docs/` for usage, authentication, publishing, and
   repository architecture.
 - Promoted `README.md` from a minimal install note to a public landing page.
+- Added concrete Gmail, Drive, Docs, and Calendar command examples to the
+  usage documentation and README.
+- Added troubleshooting guidance for common authentication and API failures.
+
+### Changed
+
+- Updated publishing documentation to record the latest skills.sh recheck and
+  recommend GitHub-based installation while the public listing is still delayed.
 
 ## [0.1.0] - 2026-03-06
 

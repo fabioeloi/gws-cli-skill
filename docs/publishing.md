@@ -39,6 +39,19 @@ The `skills` ecosystem resolves the repository correctly through the CLI once
 the repo is public. The public skills.sh page may appear later depending on the
 indexing cycle of the service.
 
+Latest recheck on 2026-03-06:
+
+- GitHub repository: public and reachable
+- skills.sh public listing: still returning 404 at the time of verification
+- Recommended fallback: install directly from GitHub if the public listing has
+  not appeared yet
+
+Fallback install command:
+
+```bash
+npx skills add https://github.com/fabioeloi/gws-cli-skill
+```
+
 ## Maintenance expectations
 
 - Keep the skill focused on one capability.

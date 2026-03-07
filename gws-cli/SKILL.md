@@ -143,7 +143,10 @@ gws drive files get --params '{"fileId": "FILE_ID", "alt": "media"}' --output ./
 
 ## Troubleshooting
 
-- If `gws` is missing, install it from npm or a GitHub release before continuing.
-- If `gws auth login` fails due to OAuth client restrictions, prefer manual OAuth setup or a service account where appropriate.
-- If a method is unknown, confirm the service alias and inspect `gws <service> --help`.
-- If a request fails, rerun `gws schema <service.resource.method>` and compare the required parameter names with the command you built.
+- If `gws` is missing, install it from npm or a GitHub release, confirm it is on `PATH`, and rerun `bash scripts/check-prereqs.sh`.
+- If `gws auth status` shows no credentials, run `gws auth setup` and `gws auth login`, or export `GOOGLE_APPLICATION_CREDENTIALS` for a service-account flow.
+- If `gws auth login` fails due to OAuth client restrictions, prefer the upstream manual OAuth flow or a service account where appropriate.
+- If a request returns `403 Forbidden` or insufficient permissions, confirm the active identity, API enablement, scopes, and resource sharing before retrying.
+- If a method is unknown, confirm the service alias with `gws <service> --help` before assuming the REST method name maps directly.
+- If a request fails schema validation, rerun `gws schema <service.resource.method>` and compare every required field name with the command you built.
+- If `--page-all` changes the output shape unexpectedly, remember that pagination output becomes NDJSON and should be parsed line by line.

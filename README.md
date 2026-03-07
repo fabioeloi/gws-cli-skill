@@ -127,6 +127,29 @@ gws drive +upload ./report.pdf --parent FOLDER_ID
 Treat helper commands that mutate state exactly like raw write operations:
 confirm the target, scope, and expected effect before running them.
 
+### Example: triage Gmail before sending anything
+
+```bash
+gws gmail +triage --query 'label:inbox newer_than:7d'
+```
+
+```bash
+gws gmail +send \
+    --to team@example.com \
+    --subject 'Weekly status' \
+    --body 'Budget review is complete.'
+```
+
+### Example: review calendar availability before creating events
+
+```bash
+gws calendar +agenda --calendar primary --days 7
+gws schema calendar.events.insert
+```
+
+More concrete Gmail, Drive, Docs, and Calendar workflows are documented in
+[docs/usage.md](docs/usage.md).
+
 ## Repository layout
 
 ```text
@@ -169,16 +192,24 @@ docs/
 
 - [x] Initial OSS release for a single `gws-cli` skill
 - [x] Public repository documentation and modular docs pages
-- [ ] Add more concrete examples for Gmail, Drive, Docs, and Calendar
-- [ ] Add a troubleshooting matrix for common auth and API failures
-- [ ] Recheck and document the public skills.sh listing once indexing stabilizes
+- [x] Add more concrete examples for Gmail, Drive, Docs, and Calendar
+- [x] Add a troubleshooting matrix for common auth and API failures
+- [x] Recheck and document the current public skills.sh listing status
 
 ## Publishing status
 
-The repository is public and installable through the `skills` CLI.
+The repository is public on GitHub and can be installed directly from the
+repository URL.
 
-The remaining external dependency is the public page on skills.sh, which may
-appear on a delayed indexing cycle even after GitHub publication is complete.
+As of 2026-03-06, the public skills.sh listing still returned 404 during the
+latest verification pass. That appears to be an indexing delay outside this
+repository rather than a packaging problem with the skill itself.
+
+If the public listing is not available yet, use the direct install path:
+
+```bash
+npx skills add https://github.com/fabioeloi/gws-cli-skill
+```
 
 ## Validation
 

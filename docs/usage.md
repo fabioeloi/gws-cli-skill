@@ -56,6 +56,95 @@ gws drive files get \
   --output ./download.bin
 ```
 
+## Service-specific patterns
+
+### Gmail: inspect, search, and send deliberately
+
+Inspect the schema before building message queries or using helper commands:
+
+```bash
+gws gmail --help
+gws schema gmail.users.messages.list
+gws gmail users messages list \
+  --params '{"userId": "me", "q": "label:inbox newer_than:7d"}' \
+  --format json
+```
+
+For common mailbox triage, the upstream helper command is useful:
+
+```bash
+gws gmail +triage --query 'label:inbox newer_than:7d'
+```
+
+Treat send flows as write operations and confirm recipients before execution:
+
+```bash
+gws gmail +send \
+  --to team@example.com \
+  --subject 'Weekly status' \
+  --body 'Budget review is complete.'
+```
+
+### Drive: list, upload, and scope the target folder
+
+```bash
+gws schema drive.files.list
+gws drive files list \
+  --params '{"pageSize": 25, "q": "mimeType != \"application/vnd.google-apps.folder\""}' \
+  --format json
+```
+
+```bash
+gws drive +upload ./report.pdf --parent FOLDER_ID
+```
+
+If you need the raw API form instead of the helper command:
+
+```bash
+gws drive files create \
+  --json '{"name": "report.pdf", "parents": ["FOLDER_ID"]}' \
+  --upload ./report.pdf \
+  --format json
+```
+
+### Docs: inspect the document and write with explicit intent
+
+```bash
+gws docs documents get --params '{"documentId": "DOC_ID"}' --format json
+```
+
+```bash
+gws docs +write \
+  --document DOC_ID \
+  --text 'Quarterly review complete.'
+```
+
+For lower-level mutation control, inspect the batchUpdate schema first:
+
+```bash
+gws schema docs.documents.batchUpdate
+gws docs documents batchUpdate \
+  --params '{"documentId": "DOC_ID"}' \
+  --json '{"requests": [{"insertText": {"location": {"index": 1}, "text": "Quarterly review complete."}}]}' \
+  --format json
+```
+
+### Calendar: review availability before inserting events
+
+```bash
+gws calendar +agenda --calendar primary --days 7
+```
+
+```bash
+gws schema calendar.events.insert
+gws calendar events insert \
+  --params '{"calendarId": "primary"}' \
+  --json '{"summary": "Team sync", "start": {"dateTime": "2026-03-07T09:00:00Z"}, "end": {"dateTime": "2026-03-07T09:30:00Z"}}' \
+  --format json
+```
+
+Use RFC3339 timestamps and confirm timezone expectations before creating events.
+
 ## Output conventions
 
 - Use `--format json` for structured agent workflows.
