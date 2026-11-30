@@ -160,6 +160,12 @@ gws-cli/
 └── scripts/
     └── check-prereqs.sh
 
+scripts/
+└── validate-local.sh
+
+tests/
+└── run.sh
+
 docs/
 ├── architecture.md
 ├── authentication.md
@@ -214,12 +220,8 @@ npx skills add https://github.com/fabioeloi/gws-cli-skill
 ## Validation
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref
-skills-ref validate gws-cli
-find . -name '*.md' -not -path './.specstory/*' -not -path './.venv/*' -print0 | xargs -0 npx markdownlint-cli@0.44.0
+bash scripts/validate-local.sh
+bash tests/run.sh
 ```
 
 ## Contributing
